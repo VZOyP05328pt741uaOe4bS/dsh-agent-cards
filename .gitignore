@@ -1,0 +1,9 @@
+node_modules/
+*.tgz
+*.log
+data/
+
+# Plaintext credentials must never reach the repository.
+GitHub令牌.txt
+npm-publish-token.txt
+.npmrc
