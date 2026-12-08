@@ -51,7 +51,7 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.1');
+  assert.equal(moduleExports.BUILD, '0.1.2');
 });
 
 test('the client declares its slots dependency so apply runs against a resolved service', () => {
@@ -83,25 +83,27 @@ test('apply registers the composer seat and the hero seat', () => {
   assert.deepEqual(seats, ['conversation.input.left', 'conversation.hero.options']);
   assert.equal(registrations.length, 2);
   for (const spec of registrations) {
-    assert.ok(String(spec.key).startsWith('dsh-agent-cards'));
+    // A `list` seat rejects `key`: the host validates `options.id`.
+    assert.equal(spec.key, undefined);
+    assert.ok(String(spec.id).startsWith('dsh-agent-cards'));
     assert.equal(typeof spec.order, 'number');
   }
 });
 
-test('the seat key is unique per seat, so two seats cannot overwrite each other', () => {
-  const keys = [];
+test('the seat id is unique per seat, so two seats cannot overwrite each other', () => {
+  const ids = [];
   const slots = {
     inject(name, factory) {
       factory();
       return () => {};
     },
     register(spec) {
-      keys.push(spec.key);
+      ids.push(spec.id);
       return () => {};
     }
   };
   moduleExports.apply({ slots });
-  assert.equal(new Set(keys).size, keys.length);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test('a missing slots service does not throw', () => {
