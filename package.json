@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-cards",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "User-defined agent personas for DeepSeek Harness: name a persona, write its prompt, switch it per conversation from a control beside the permission switch.",
   "type": "module",
   "main": "./lib/index.js",

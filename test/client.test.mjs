@@ -51,7 +51,11 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.0');
+  assert.equal(moduleExports.BUILD, '0.1.1');
+});
+
+test('the client declares its slots dependency so apply runs against a resolved service', () => {
+  assert.deepEqual(moduleExports.inject, ['slots']);
 });
 
 test('apply degrades to a no-op without a context', () => {
@@ -103,4 +107,32 @@ test('the seat key is unique per seat, so two seats cannot overwrite each other'
 test('a missing slots service does not throw', () => {
   assert.doesNotThrow(() => moduleExports.apply({ slots: null }));
   assert.doesNotThrow(() => moduleExports.apply({ slots: { inject: 'not-a-function' } }));
+});
+
+test('apply prefers the scoped context handed to ctx.inject over a pending ctx.slots proxy', () => {
+  const seats = [];
+  const scoped = {
+    inject(name, factory) {
+      seats.push(name);
+      factory();
+      return () => {};
+    },
+    register() {
+      return () => {};
+    }
+  };
+  // A pending proxy answers every property with a function, so the immediate
+  // path looks usable but silently registers nothing.
+  const pending = { inject: () => undefined, register: () => undefined };
+  const ctx = {
+    slots: pending,
+    inject(_deps, callback) {
+      callback({ slots: scoped });
+      return () => {};
+    }
+  };
+
+  moduleExports.apply(ctx);
+
+  assert.deepEqual(seats, ['conversation.input.left', 'conversation.hero.options']);
 });
