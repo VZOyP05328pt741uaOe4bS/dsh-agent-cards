@@ -51,7 +51,7 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.4');
+  assert.equal(moduleExports.BUILD, '0.1.5');
 });
 
 /* The rest of the harness stubs React, so the component tree cannot be
@@ -96,6 +96,27 @@ test('each agent row exposes boxed "设置" and "删除" text actions', () => {
 test('the list header no longer renders the hint paragraph', () => {
   assert.equal(/h\('div',\s*\{\s*className:\s*'dac-hint'/.test(clientSource), false);
   assert.equal(clientSource.includes('dac-hint'), false);
+});
+
+test('popover keeps an equal left/right gutter that host button rules cannot widen', () => {
+  /* Symmetric panel padding: 6px on every side, rows inherit it via width:100%. */
+  assert.ok(clientSource.includes('flex-direction:column;padding:6px;border:0;'));
+  /* Every rule is scoped so a host `button`/`input` rule of equal specificity
+   * cannot add padding to a chip and push the row past the panel padding. */
+  assert.ok(clientSource.includes('.dac-pop .dac-chipbtn{'));
+  assert.ok(clientSource.includes('.dac-pop .dac-item{'));
+  assert.ok(clientSource.includes('.dac-pop .dac-new{'));
+  assert.ok(clientSource.includes('.dac-root .dac-btn{'));
+  assert.ok(clientSource.includes('appearance:none;-webkit-appearance:none'));
+  assert.ok(clientSource.includes('background-color:transparent'));
+  /* Chips keep their intrinsic width; only the name is allowed to shrink. */
+  assert.ok(clientSource.includes('.dac-pop .dac-item-actions{display:inline-flex;flex:0 0 auto'));
+  assert.ok(clientSource.includes('.dac-pop .dac-item-name{flex:1 1 auto;min-width:0;overflow:hidden'));
+});
+
+test('a long agent name truncates and reveals the full name on hover', () => {
+  assert.ok(/className: 'dac-item-name', title: entry\.name/.test(clientSource));
+  assert.ok(clientSource.includes('text-overflow:ellipsis;white-space:nowrap'));
 });
 
 test('editor supports editing an existing agent by name and prompt', () => {
