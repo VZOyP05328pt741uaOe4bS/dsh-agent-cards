@@ -51,7 +51,7 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.3');
+  assert.equal(moduleExports.BUILD, '0.1.4');
 });
 
 /* The rest of the harness stubs React, so the component tree cannot be
@@ -80,13 +80,22 @@ test('trigger button carries a chevron affordance', () => {
   assert.ok(clientSource.includes("'M7 10l5 5 5-5'"));
 });
 
-test('each agent row exposes an edit and a delete icon action', () => {
+test('each agent row exposes boxed "设置" and "删除" text actions', () => {
   assert.ok(clientSource.includes("'list.edit'"));
   assert.ok(clientSource.includes("'list.delete'"));
-  assert.ok(clientSource.includes('ICON_EDIT'));
-  assert.ok(clientSource.includes('ICON_DELETE'));
+  /* Boxed text chips, not icon-only glyphs (the blank-square regression). */
+  assert.ok(clientSource.includes('dac-chipbtn'));
+  assert.ok(clientSource.includes("}, t('list.edit'))"));
+  assert.ok(clientSource.includes("}, t('list.delete'))"));
+  assert.equal(clientSource.includes('ICON_EDIT'), false);
+  assert.equal(clientSource.includes('dac-iconbtn'), false);
   assert.ok(clientSource.includes('openEditor(entry)'));
   assert.ok(clientSource.includes('setConfirmId(entry.id)'));
+});
+
+test('the list header no longer renders the hint paragraph', () => {
+  assert.equal(/h\('div',\s*\{\s*className:\s*'dac-hint'/.test(clientSource), false);
+  assert.equal(clientSource.includes('dac-hint'), false);
 });
 
 test('editor supports editing an existing agent by name and prompt', () => {
@@ -98,9 +107,12 @@ test('editor supports editing an existing agent by name and prompt', () => {
 });
 
 test('delete asks for confirmation before calling onDelete', () => {
-  assert.ok(clientSource.includes("'action.confirmDelete'"));
-  assert.ok(clientSource.includes("replace('{name}', entry.name)"));
+  /* The confirm state swaps the row actions for 取消 / 确定 chips and only the
+   * explicit 确定 runs remove(); the plain delete click just arms the state. */
   assert.ok(clientSource.includes('function remove(entry)'));
+  assert.ok(clientSource.includes('setConfirmId(entry.id)'));
+  assert.ok(clientSource.includes("t('action.confirm')"));
+  assert.ok(clientSource.includes("t('action.cancel')"));
 });
 
 test('popover flips between upward and downward placement', () => {
