@@ -51,7 +51,7 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.6');
+  assert.equal(moduleExports.BUILD, '0.1.7');
 });
 
 /* The rest of the harness stubs React, so the component tree cannot be
@@ -126,6 +126,9 @@ test('popover portals to a body-level layer so the seat transform cannot offset 
   assert.ok(clientSource.includes("require('react-dom')"));
   assert.ok(clientSource.includes("typeof ReactDOM.createPortal === 'function'"));
   assert.ok(clientSource.includes("el.className = 'dac-layer'"));
+  /* The fixed layer is its own stacking context; without a z-index the
+   * composer paints over the popover. */
+  assert.ok(clientSource.includes('z-index:2147483000;'));
   assert.ok(clientSource.includes('document.body.appendChild(el)'));
   assert.ok(clientSource.includes('createPortal(popover, layer)'));
   assert.ok(clientSource.includes('layer.parentNode.removeChild(layer)'));
