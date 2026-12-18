@@ -51,7 +51,7 @@ const moduleExports = captured.spec.factory((name) => (name === 'react' ? fakeRe
 test('client module loads under the package id', () => {
   assert.equal(captured.spec.id, 'dsh-agent-cards');
   assert.equal(typeof moduleExports.apply, 'function');
-  assert.equal(moduleExports.BUILD, '0.1.5');
+  assert.equal(moduleExports.BUILD, '0.1.6');
 });
 
 /* The rest of the harness stubs React, so the component tree cannot be
@@ -117,6 +117,22 @@ test('popover keeps an equal left/right gutter that host button rules cannot wid
 test('a long agent name truncates and reveals the full name on hover', () => {
   assert.ok(/className: 'dac-item-name', title: entry\.name/.test(clientSource));
   assert.ok(clientSource.includes('text-overflow:ellipsis;white-space:nowrap'));
+});
+
+test('popover portals to a body-level layer so the seat transform cannot offset it', () => {
+  /* DSH 0.3.0 marks the composer seat `will-change: transform`, making it the
+   * containing block for fixed descendants; a fixed popover left inside the
+   * seat moves by the seat's origin. Portaling to body restores viewport math. */
+  assert.ok(clientSource.includes("require('react-dom')"));
+  assert.ok(clientSource.includes("typeof ReactDOM.createPortal === 'function'"));
+  assert.ok(clientSource.includes("el.className = 'dac-layer'"));
+  assert.ok(clientSource.includes('document.body.appendChild(el)'));
+  assert.ok(clientSource.includes('createPortal(popover, layer)'));
+  assert.ok(clientSource.includes('layer.parentNode.removeChild(layer)'));
+  /* Second choice: the host root's useDocumentPortal prop; last resort keeps
+   * the previous in-place rendering. */
+  assert.ok(clientSource.includes('props.useDocumentPortal'));
+  assert.ok(clientSource.includes('h(hostPortal, null, popover)'));
 });
 
 test('editor supports editing an existing agent by name and prompt', () => {
